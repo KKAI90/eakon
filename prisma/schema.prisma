@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  NEW
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ServiceType {
+  REPAIR
+  GAS_REFILL
+  CLEANING
+  MAINTENANCE
+}
+
+enum ContactChannel {
+  LINE
+  EMAIL
+  SMS
+}
+
+model Area {
+  id            String        @id @default(cuid())
+  name          String
+  postalPrefix  String        @unique // e.g. "150" for Shibuya-ku
+  technicians   Technician[]
+  customers     Customer[]
+
+  @@index([postalPrefix])
+}
+
+model Technician {
+  id            String                    @id @default(cuid())
+  name          String
+  phone         String
+  email         String?
+  areaId        String
+  area          Area                      @relation(fields: [areaId], references: [id])
+  skills        ServiceType[]
+  active        Boolean                   @default(true)
+  availability  TechnicianAvailability[]
+  bookings      Booking[]
+  createdAt     DateTime                  @default(now())
+
+  @@index([areaId])
+}
+
+// One row per open slot a technician offers; booking consumes it.
+model TechnicianAvailability {
+  id            String      @id @default(cuid())
+  technicianId  String
+  technician    Technician  @relation(fields: [technicianId], references: [id])
+  startsAt      DateTime
+  endsAt        DateTime
+  isBooked      Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+
+  @@index([technicianId, startsAt])
+  @@index([startsAt, isBooked])
+}
+
+model Customer {
+  id            String      @id @default(cuid())
+  name          String
+  phone         String
+  email         String?
+  lineUserId    String?
+  postalCode    String
+  addressLine   String
+  areaId        String?
+  area          Area?       @relation(fields: [areaId], references: [id])
+  preferredChannel ContactChannel @default(EMAIL)
+  bookings      Booking[]
+  createdAt     DateTime    @default(now())
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  customerId      String
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  serviceType     ServiceType
+  issueNotes      String?
+  photoUrls       String[]      @default([])
+  requestedStart  DateTime
+  requestedEnd    DateTime
+  status          BookingStatus @default(NEW)
+  technicianId    String?
+  technician      Technician?   @relation(fields: [technicianId], references: [id])
+  assignmentScore Float?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status])
+  @@index([requestedStart])
+}

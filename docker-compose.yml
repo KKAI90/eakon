@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eakon
+      POSTGRES_PASSWORD: eakon
+      POSTGRES_DB: eakon
+    ports:
+      - "5432:5432"
+    volumes:
+      - eakon_pgdata:/var/lib/postgresql/data
+
+volumes:
+  eakon_pgdata:

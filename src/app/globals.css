@@ -3,11 +3,34 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /*
+   * Brand palette — the single place to restyle the whole site.
+   * Every landing-page component below uses these tokens (bg-brand,
+   * text-navy, bg-highlight, ...) instead of hardcoded colors, so
+   * changing a hex value here re-themes every section at once.
+   */
+  --brand: #f2811d; /* primary orange — CTAs, headline emphasis, icons */
+  --brand-dark: #d96d0e; /* hover/active state for brand */
+  --brand-light: #fff1e2; /* tinted section backgrounds */
+  --navy: #10304f; /* header/footer, dark section backgrounds */
+  --navy-light: #1c4470; /* secondary navy accents */
+  --accent: #e6483a; /* urgent badges (e.g. "0円") */
+  --highlight: #ffd748; /* testimonial banner, star ratings */
+  --surface-alt: #f5f8fb; /* neutral light section background */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-light: var(--brand-light);
+  --color-navy: var(--navy);
+  --color-navy-light: var(--navy-light);
+  --color-accent: var(--accent);
+  --color-highlight: var(--highlight);
+  --color-surface-alt: var(--surface-alt);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
